@@ -1608,5 +1608,75 @@ window.addEventListener("load",function(){ scanAll(); setTimeout(scanAll,1500); 
 })();
 </script>
 
+
+<style id="pd-lap-style">
+#pdLap{margin-top:16px;border-top:1.5px dashed rgba(232,98,44,.45);padding-top:16px;text-align:left}
+#pdLap h4{margin:0 0 4px;font-size:1.05rem}
+#pdLap .pd-lap-sub{margin:0 0 12px;opacity:.8;line-height:1.5;font-size:.95rem}
+.pd-lap-row{display:flex;gap:8px;flex-wrap:wrap}
+.pd-lap-print{flex:1 1 90px;font:inherit;font-weight:800;cursor:pointer;min-height:64px;border-radius:16px;border:2px solid #E8622C;background:#FFF6E8;color:#7a3b12;padding:8px;opacity:.45}
+.pd-lap-print .pd-paw{display:block;font-size:1.6rem;line-height:1.2}
+.pd-lap-print[aria-pressed="true"]{opacity:1;background:#E8622C;color:#fff;box-shadow:0 8px 18px rgba(232,98,44,.3)}
+.pd-lap-frame{display:none;margin-top:12px;background:#FFF3D6;border:2px solid #F4A93B;border-radius:14px;padding:12px 16px;font-weight:800;color:#7a3b12}
+.pd-lap-frame.on{display:block}
+#bvDailyCard.pd-lap-framed{outline:4px solid #F4A93B;outline-offset:4px;box-shadow:0 0 0 8px #FFF3D6,0 14px 30px rgba(232,98,44,.25)}
+.pd-moment{margin-top:16px;border-top:1.5px dashed rgba(232,98,44,.45);padding-top:16px}
+.pd-moment label{display:block;font-weight:800;margin-bottom:8px}
+.pd-moment-row{display:flex;gap:8px;flex-wrap:wrap}
+.pd-moment input[type="text"]{flex:1 1 200px;font:inherit;padding:12px;border-radius:12px;border:1.5px solid rgba(127,127,127,.4);background:#fff;color:#222;min-height:48px;box-sizing:border-box}
+.pd-moment .pd-save{font:inherit;font-weight:800;cursor:pointer;min-height:48px;border-radius:999px;border:1.5px solid #E8622C;background:#E8622C;color:#fff;padding:8px 16px}
+.pd-moment-photo{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:.92rem}
+.pd-moment-photo img{width:48px;height:48px;object-fit:cover;border-radius:8px}
+.pd-moment-saved{margin-top:12px;background:#FFFDF7;border:1px solid #F0D9B5;border-radius:12px;padding:12px 16px}
+.pd-moment-saved img{width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-top:8px}
+</style>
+<script id="pd-lap-script">
+(function(){
+"use strict";
+var KEY="pawday.lap.v1";
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.date===today()&&typeof v==="object")return v;}catch(e){}return{date:today(),feed:false,walk:false,play:false,moment:null};}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
+function readJSON(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
+var card=$("bvDailyCard"); if(!card) return;
+var petName="your pet"; try{if(window.__baPawday&&window.__baPawday.petName)petName=String(window.__baPawday.petName);}catch(e){}
+var photos=readJSON("pawday.photos.v1"); if(!Array.isArray(photos))photos=[];
+var hasPhoto=!!(photos.length&&photos[0]&&photos[0].dataUrl);
+var host=document.createElement("div"); host.id="pdLap";
+host.innerHTML='<h4>\uD83D\uDC3E Today\u2019s lap \u2014 a pet lap, not a streak</h4>'
++'<p class="pd-lap-sub">Three little prints make today\u2019s lap for '+esc(petName)+': feed, walk, play. Tap a print when it happens. If a print stays faded today, that is fine \u2014 it simply stays faded. There is nothing to break and no penalty, ever.</p>'
++'<div class="pd-lap-row" role="group" aria-label="Today\u2019s lap">'
++'<button type="button" class="pd-lap-print" data-pd-lap="feed" aria-pressed="false"><span class="pd-paw">\uD83D\uDC3E</span>Feed</button>'
++'<button type="button" class="pd-lap-print" data-pd-lap="walk" aria-pressed="false"><span class="pd-paw">\uD83D\uDC3E</span>Walk</button>'
++'<button type="button" class="pd-lap-print" data-pd-lap="play" aria-pressed="false"><span class="pd-paw">\uD83D\uDC3E</span>Play</button>'
++'</div>'
++'<div class="pd-lap-frame" id="pdLapFrame" role="status"></div>'
++'<div class="pd-moment"><label for="pdMomentText">\u2728 Today\u2019s pet moment \u2014 one tap, one line</label>'
++'<div class="pd-moment-row"><input type="text" id="pdMomentText" maxlength="120" placeholder="One line about '+esc(petName)+' today\u2026" autocomplete="off"><button type="button" class="pd-save" id="pdMomentSave">Save today\u2019s moment</button></div>'
++(hasPhoto?'<label class="pd-moment-photo"><input type="checkbox" id="pdMomentPhoto"> <img src="'+esc(photos[0].dataUrl)+'" alt=""> Include my first saved PawDay photo</label>':'<p style="margin:8px 0 0;font-size:.88rem;opacity:.7">No saved photo yet \u2014 add one in the photos section on this page to attach it here another day. A line on its own is a complete moment.</p>')
++'<div id="pdMomentSaved"></div></div>';
+card.appendChild(host);
+function render(){
+  var s=load();
+  host.querySelectorAll("[data-pd-lap]").forEach(function(b){b.setAttribute("aria-pressed",s[b.getAttribute("data-pd-lap")]?"true":"false");});
+  var done=s.feed&&s.walk&&s.play;
+  card.classList.toggle("pd-lap-framed",!!done);
+  var f=$("pdLapFrame");
+  if(done){f.classList.add("on");f.textContent="\uD83C\uDFC5 Today\u2019s frame earned \u2014 "+petName+" completed today\u2019s lap. This frame lives on today\u2019s card.";}
+  else{f.classList.remove("on");f.textContent="";}
+  var box=$("pdMomentSaved");
+  if(s.moment&&s.moment.text){box.innerHTML='<div class="pd-moment-saved"><b>Today\u2019s moment:</b> '+esc(s.moment.text)+(s.moment.photo?'<img src="'+esc(s.moment.photo)+'" alt="Today\u2019s pet moment photo">':'')+'</div>'; var inp=$("pdMomentText"); if(inp&&!inp.value)inp.value=s.moment.text;}
+  else box.innerHTML="";
+  return s;
+}
+host.querySelectorAll("[data-pd-lap]").forEach(function(b){b.addEventListener("click",function(){var s=load();var k=b.getAttribute("data-pd-lap");s[k]=!s[k];save(s);render();});});
+$("pdMomentSave").addEventListener("click",function(){var s=load();var txt=$("pdMomentText").value.trim();if(!txt)return;var cb=$("pdMomentPhoto");s.moment={text:txt,photo:(cb&&cb.checked&&hasPhoto)?photos[0].dataUrl:""};save(s);render();});
+render();
+window.__pdLap={key:KEY,load:load,render:render};
+})();
+</script>
+
 </body>
 </html>
