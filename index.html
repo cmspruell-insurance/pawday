@@ -673,7 +673,7 @@ footer .paws{font-size:.85rem;opacity:.65;letter-spacing:.4em}
     demo={sample:true,petName:"Biscuit",lastBirthday:{date:ly.toISOString().slice(0,10),turned:3,line:"Biscuit turned 3 — party hat on, cake (dog-safe) demolished, tail never stopped."},homeSince:2022};
     try{ localStorage.setItem(KEY,JSON.stringify(demo)); }catch(e){} }
   var lb=document.getElementById("pdLastYear");
-  if(lb){ var dstr=demo.lastBirthday.date; try{ dstr=new Date(demo.lastBirthday.date+"T12:00:00").toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"}); }catch(e){}
+  if(lb&&demo.lastBirthday){ var dstr=demo.lastBirthday.date; try{ dstr=new Date(demo.lastBirthday.date+"T12:00:00").toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"}); }catch(e){}
     lb.innerHTML="";
     var tag=document.createElement("div"); tag.style.cssText="font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#C94F21";
     tag.textContent=(demo.sample?"Sample memory · ":"From last year · ")+dstr;
